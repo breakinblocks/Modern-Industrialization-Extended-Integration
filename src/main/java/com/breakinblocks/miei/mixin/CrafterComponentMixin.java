@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -58,6 +59,7 @@ public abstract class CrafterComponentMixin {
         List<RecipeHolder<MachineRecipe>> sorted = new ArrayList<>(recipes);
         sorted.sort(Comparator.comparingInt((RecipeHolder<MachineRecipe> holder) ->
                         holder.value().conditions.size())
+                .thenComparingInt(holder -> miei$inputCount(holder.value()))
                 .reversed());
         cir.setReturnValue(sorted);
     }
@@ -71,10 +73,15 @@ public abstract class CrafterComponentMixin {
                                     "Laztech/modern_industrialization/machines/components/CrafterComponent;overlaps(Laztech/modern_industrialization/machines/recipe/MachineRecipe;Laztech/modern_industrialization/machines/recipe/MachineRecipe;)Z"))
     private boolean miei$conditionedRecipeWins(
             CrafterComponent self, MachineRecipe first, MachineRecipe second, Operation<Boolean> original) {
-        if (first.conditions.size() != second.conditions.size()) {
+        if (first.conditions.size() != second.conditions.size() || miei$inputCount(first) != miei$inputCount(second)) {
             return false;
         }
         return original.call(self, first, second);
+    }
+
+    @Unique
+    private static int miei$inputCount(MachineRecipe recipe) {
+        return recipe.itemInputs.size() + recipe.fluidInputs.size();
     }
 
     @Inject(
