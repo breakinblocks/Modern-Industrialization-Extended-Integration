@@ -8,6 +8,7 @@ import com.breakinblocks.miei.chemical.mekanism.ChemicalHatches;
 import com.breakinblocks.miei.chronon.ChrononCondition;
 import com.breakinblocks.miei.chronon.tempad.ChrononHatches;
 import com.breakinblocks.miei.chronon.tempad.ChrononTransfer;
+import com.breakinblocks.miei.dimension.AtmosphereCondition;
 import com.breakinblocks.miei.enderic.EnderLaserCondition;
 import com.breakinblocks.miei.enderic.oritech.EnderLaserHatches;
 import com.breakinblocks.miei.energy.NoEnergyCondition;
@@ -65,6 +66,8 @@ public final class MIEI {
                 id("enderic_laser"), EnderLaserCondition.CODEC, EnderLaserCondition.STREAM_CODEC);
         MachineProcessConditions.register(id("no_energy"), NoEnergyCondition.CODEC, NoEnergyCondition.STREAM_CODEC);
         MachineProcessConditions.register(id("stage"), StageCondition.CODEC, StageCondition.STREAM_CODEC);
+        MachineProcessConditions.register(
+                id("atmosphere"), AtmosphereCondition.CODEC, AtmosphereCondition.STREAM_CODEC);
         PlayerStages.register(NeoForge.EVENT_BUS);
         if (REPLICATION) {
             modBus.addListener((RegisterCapabilitiesEvent event) -> MatterHatches.registerCapabilities(event));
