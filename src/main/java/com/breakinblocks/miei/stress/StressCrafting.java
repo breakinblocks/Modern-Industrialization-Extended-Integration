@@ -10,9 +10,9 @@ import com.breakinblocks.miei.MIEI;
 import com.breakinblocks.miei.MIEIConfig;
 import com.breakinblocks.miei.mixin.MultiblockMachineBlockEntityAccessor;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 public final class StressCrafting {
     private StressCrafting() {}
@@ -67,15 +67,17 @@ public final class StressCrafting {
             StressHatchBlockEntity primary = primary(hatches, condition.rpm());
             return primary == null ? 0 : primary.spare();
         }
-        Set<Long> counted = new HashSet<>();
-        double spare = 0;
+        Map<Long, double[]> networks = new HashMap<>();
         for (StressHatchBlockEntity hatch : hatches) {
             if (!hatch.isLinked() || Math.abs(hatch.speed()) < Math.max(1, condition.rpm())) {
                 continue;
             }
-            if (counted.add(hatch.networkId())) {
-                spare += hatch.spare();
-            }
+            double[] network = networks.computeIfAbsent(hatch.networkId(), k -> new double[] {hatch.networkSpare(), 0});
+            network[1] += hatch.cap();
+        }
+        double spare = 0;
+        for (double[] network : networks.values()) {
+            spare += Math.min(network[0], network[1]);
         }
         return spare;
     }
@@ -112,9 +114,18 @@ public final class StressCrafting {
             }
         }
         if (MIEIConfig.stackStressHatches()) {
-            double share = total * multiplier / hatches.size();
-            for (StressHatchBlockEntity hatch : hatches) {
-                hatch.setDemand(share);
+            double[] weights = new double[hatches.size()];
+            double sum = 0;
+            for (int i = 0; i < weights.length; i++) {
+                StressHatchBlockEntity hatch = hatches.get(i);
+                if (hatch.isLinked() && Math.abs(hatch.speed()) >= Math.max(1, rpm)) {
+                    weights[i] = hatch.spare();
+                    sum += weights[i];
+                }
+            }
+            for (int i = 0; i < weights.length; i++) {
+                double share = sum > 0 ? weights[i] / sum : 1.0 / weights.length;
+                hatches.get(i).setDemand(total * multiplier * share);
             }
             return;
         }

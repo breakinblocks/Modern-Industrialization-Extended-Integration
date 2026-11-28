@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.1-1.0.19
+
+- Each Stress Input Hatch tier carries a set amount of stress into the machine: Bronze 128 SU, Steel 256, LV 512, MV 1,024, HV 2,048, EV 4,096, IV 8,192, and SV any amount. Hatches on separate kinetic networks still add together, and a recipe is split between them in proportion to what each can carry
+- The hatch tooltip, Jade and the JEI info page show how much stress a hatch carries
+- Added the `miei:atmosphere` recipe condition, which passes in a tagged dimension or on an Advanced Rocketry planet with an atmosphere
+
 ## 1.21.1-1.0.18
 
 - When two matching recipes tie on conditions, the one with more inputs runs first instead of the machine refusing to start

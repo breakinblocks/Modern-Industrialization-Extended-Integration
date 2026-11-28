@@ -14,6 +14,7 @@ public final class StressHatchBlockEntity extends HatchBlockEntity implements Ha
     private static final long TIMEOUT = 3;
     private static final long REQUIREMENT_TIMEOUT = 100;
 
+    private final double cap;
     private double demand;
     private long demandTick = Long.MIN_VALUE;
     private float speed;
@@ -24,8 +25,13 @@ public final class StressHatchBlockEntity extends HatchBlockEntity implements Ha
     private int unmetRpm;
     private long unmetTick = Long.MIN_VALUE;
 
-    public StressHatchBlockEntity(BEP bep, String id) {
+    public StressHatchBlockEntity(BEP bep, String id, double cap) {
         super(bep, new MachineGuiParameters.Builder(id, false).build(), OrientationComponent.Params.noFacingNoOutput());
+        this.cap = cap;
+    }
+
+    public double cap() {
+        return cap;
     }
 
     public void setDemand(double su) {
@@ -65,8 +71,12 @@ public final class StressHatchBlockEntity extends HatchBlockEntity implements Ha
         return isLinked() ? speed : 0;
     }
 
-    public double spare() {
+    public double networkSpare() {
         return isLinked() ? spare : 0;
+    }
+
+    public double spare() {
+        return Math.min(networkSpare(), cap);
     }
 
     public long networkId() {
@@ -103,8 +113,9 @@ public final class StressHatchBlockEntity extends HatchBlockEntity implements Ha
         if (linked) {
             tag.putFloat(HatchKeys.STRESS_SPEED, speed());
             tag.putDouble(HatchKeys.STRESS_DEMAND, demand());
-            tag.putDouble(HatchKeys.STRESS_SPARE, spare());
+            tag.putDouble(HatchKeys.STRESS_SPARE, networkSpare());
         }
+        tag.putDouble(HatchKeys.STRESS_CAP, cap);
         if (hasUnmet()) {
             tag.putDouble(HatchKeys.STRESS_NEED_SU, unmetSu);
             tag.putInt(HatchKeys.STRESS_NEED_RPM, unmetRpm);

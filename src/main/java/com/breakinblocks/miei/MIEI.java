@@ -27,7 +27,9 @@ import com.breakinblocks.miei.source.arsnouveau.SourceHatches;
 import com.breakinblocks.miei.stage.PlayerStages;
 import com.breakinblocks.miei.stage.StageCondition;
 import com.breakinblocks.miei.stress.StressCondition;
+import com.breakinblocks.miei.stress.StressHatches;
 import com.breakinblocks.miei.stress.create.CreateSupport;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -36,6 +38,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @Mod(MIEI.MOD_ID)
 public final class MIEI {
@@ -69,6 +72,12 @@ public final class MIEI {
         MachineProcessConditions.register(
                 id("atmosphere"), AtmosphereCondition.CODEC, AtmosphereCondition.STREAM_CODEC);
         PlayerStages.register(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
+            Double cap = StressHatches.capOf(event.getItemStack().getItem());
+            if (cap != null) {
+                event.getToolTip().add(StressHatches.capText(cap).copy().withStyle(ChatFormatting.GRAY));
+            }
+        });
         if (REPLICATION) {
             modBus.addListener((RegisterCapabilitiesEvent event) -> MatterHatches.registerCapabilities(event));
         }

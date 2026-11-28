@@ -4,6 +4,7 @@ import com.breakinblocks.miei.MIEI;
 import com.breakinblocks.miei.compat.HatchKeys;
 import com.breakinblocks.miei.particle.ParticleCondition;
 import com.breakinblocks.miei.stage.StageCondition;
+import com.breakinblocks.miei.stress.StressHatches;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,9 @@ public final class HatchTooltipProvider implements IBlockComponentProvider {
             }
         } else if (data.contains(HatchKeys.MATTER_EMPTY)) {
             tooltip.add(Component.translatable("miei.jade.empty"));
+        }
+        if (data.contains(HatchKeys.STRESS_CAP)) {
+            tooltip.add(StressHatches.capText(data.getDouble(HatchKeys.STRESS_CAP)));
         }
         if (data.contains(HatchKeys.STRESS_LINKED)) {
             if (data.getBoolean(HatchKeys.STRESS_LINKED)) {
